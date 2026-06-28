@@ -8,15 +8,14 @@ from my_sql_connection import db
 books_df = pd.read_csv(
     r"C:\Users\marin\OneDrive\Рабочий стол\Emilia\Emilia_Hakobyan\Emilia-2025-new-project\Books.csv",
     encoding='latin1',
-    delimiter=',',  # ՓՈԽԵՑԻՆՔ ','-ի, քանի որ ձեր ֆայլը բաժանված է ստորակետերով, ոչ թե ;-ով
+    delimiter=',',
     low_memory=False,
     on_bad_lines='skip'
 )
 
 print("CSV Columns:", list(books_df.columns))
 
-# Ձեռքով նշանակում ենք սյունակների անունները, քանի որ գիտենք դրանց դիրքը
-# 0-րդ սյունակ՝ ISBN, 1-ին՝ Title, 2-րդ՝ Author
+# Ձեռքով նշանակում ենք սյունակների անունները
 books_df.columns = ['ISBN', 'Title', 'Author', 'Year', 'Publisher', 'Thumb', 'Medium', 'Large']
 
 print("New Columns:", list(books_df.columns))
@@ -50,13 +49,13 @@ def save_book_to_db(user_id, title, author):
 def open_books_window(user_id):
     books_win = tk.Tk()
     books_win.title("♥Books from your heart♥")
-    books_win.geometry("600x450")
+    books_win.geometry("800x500")  # ✅ Մեծացված չափեր
     books_win.resizable(False, False)
 
     # Ֆոնի նկար
     image_path = r"C:\Users\marin\OneDrive\Рабочий стол\Emilia\Emilia_Hakobyan\Emilia-2025-new-project\istockphoto-949118068-612x612.jpg"
     try:
-        bg_image = Image.open(image_path).resize((600, 450))
+        bg_image = Image.open(image_path).resize((800, 500))  # ✅ Նկարի չափերը մեծացված
         bg_photo = ImageTk.PhotoImage(bg_image)
         bg_label = tk.Label(books_win, image=bg_photo)
         bg_label.place(x=0, y=0, relwidth=1, relheight=1)
@@ -64,20 +63,42 @@ def open_books_window(user_id):
     except:
         books_win.configure(bg="pink")
 
-    tk.Label(books_win, text="♥Search Books by Author♥", bg="#ffffff", fg="black", font=("Arial", 12, "bold")).place(
-        x=200, y=20)
+    # ✅ Վերնագիր
+    title_label = tk.Label(
+        books_win,
+        text="📚 Find Your Next Adventure 📚",
+        font=("Arial", 28, "bold"),
+        fg="#ffffff",
+        bg="#333333",
+        padx=20,
+        pady=8
+    )
+    title_label.place(x=400, y=25, anchor="center")
 
-    tk.Label(books_win, text="Author Name:", bg="#ffffff", fg="black", font=("Arial", 10)).place(x=150, y=70)
-    entry = tk.Entry(books_win, width=35, font=("Arial", 10))
-    entry.place(x=250, y=70)
+    # ✅ Ոգեշնչող արտահայտություն
+    inspiration_label = tk.Label(
+        books_win,
+        text='"Books are a uniquely portable magic." — Stephen King',
+        font=("Georgia", 12, "italic"),
+        fg="#a103fc",
+        bg=None,
+        padx=10,
+        pady=5
+    )
+    inspiration_label.place(x=400, y=75, anchor="center")
 
-    # Տեքստային տարածք՝ գրքերի վերնագրերը ցուցադրելու համար
-    output_text = tk.Text(books_win, width=70, height=8, font=("Arial", 10), wrap=tk.WORD)
-    output_text.place(x=25, y=150)
+    # ✅ Որոնման դաշտ
+    tk.Label(books_win, text="Author Name:", font=("Arial", 12, "bold"), bg="#f0f0f0").place(x=200, y=120)
+    entry = tk.Entry(books_win, width=40, font=("Arial", 11))
+    entry.place(x=320, y=120)
 
-    # Scrollbar
+    # ✅ Տեքստային տարածք՝ գրքերի վերնագրերը ցուցադրելու համար
+    output_text = tk.Text(books_win, width=80, height=10, font=("Arial", 11), wrap=tk.WORD)
+    output_text.place(x=50, y=200)
+
+    # ✅ Scrollbar
     scrollbar = tk.Scrollbar(books_win, command=output_text.yview)
-    scrollbar.place(x=575, y=150, height=120)
+    scrollbar.place(x=750, y=200, height=160)
     output_text.config(yscrollcommand=scrollbar.set)
 
     current_books = []  # Ընթացիկ որոնման արդյունքները
@@ -92,17 +113,14 @@ def open_books_window(user_id):
 
         print(f"Searching for author: {author_input}")
 
-        # Որոնում հեղինակով (ճշգրիտ համընկնում)
         matching_books = books_df[books_df['Author'].fillna('').str.lower().str.contains(author_input.lower())]
 
         print(f"Found {len(matching_books)} books")
 
-        # Մաքրում ենք տեքստային տարածքը
         output_text.delete(1.0, tk.END)
         current_books = []
 
         if not matching_books.empty:
-            # Վերցնում ենք առաջին 5 գրքերը
             count = 0
             for index, row in matching_books.head(5).iterrows():
                 title = str(row['Title']).strip()
@@ -110,7 +128,6 @@ def open_books_window(user_id):
 
                 print(f"Book {count + 1}: {title}")
 
-                # ՏՊՈՒՄ ԵՆՔ ՄԻԱՅՆ ԳՐՔԻ ՎԵՐՆԱԳԻՐԸ
                 output_text.insert(tk.END, title + "\n")
                 current_books.append((title, author))
                 count += 1
@@ -123,14 +140,12 @@ def open_books_window(user_id):
     def save_selected_book():
         """Պահպանում է ընտրված գիրքը"""
         try:
-            # Ստանում ենք ընտրված տեքստը
             selected_text = output_text.get(tk.SEL_FIRST, tk.SEL_LAST).strip()
 
             if not selected_text:
                 messagebox.showwarning("Warning", "♥Please select a book title first♥")
                 return
 
-            # Գտնում ենք ընտրված գրքի հեղինակը
             selected_book = None
             for title, author in current_books:
                 if title == selected_text:
@@ -165,12 +180,41 @@ def open_books_window(user_id):
         except Exception as e:
             messagebox.showerror("Error", f"Could not load your books: {e}")
 
-    # Կոճակներ
-    tk.Button(books_win, text="Search by Author♥", command=search_books, bg="#ff69b4", fg="white", width=15,
-              font=("Arial", 9)).place(x=180, y=110)
-    tk.Button(books_win, text="Save Selected Book♥", command=save_selected_book, bg="#4caf50", fg="white", width=15,
-              font=("Arial", 9)).place(x=330, y=110)
-    tk.Button(books_win, text="My Library♥", command=show_my_books, bg="#2196f3", fg="white", width=12,
-              font=("Arial", 9)).place(x=470, y=110)
+    # ✅ Կոճակներ (մեծացված և գեղեցիկ)
+    tk.Button(
+        books_win,
+        text="🔍 Search",
+        command=search_books,
+        bg="#ff69b4",
+        fg="white",
+        width=12,
+        font=("Arial", 11, "bold"),
+        relief="raised",
+        bd=3
+    ).place(x=250, y=160)
+
+    tk.Button(
+        books_win,
+        text="💾 Save",
+        command=save_selected_book,
+        bg="#4caf50",
+        fg="white",
+        width=12,
+        font=("Arial", 11, "bold"),
+        relief="raised",
+        bd=3
+    ).place(x=400, y=160)
+
+    tk.Button(
+        books_win,
+        text="📚 My Library",
+        command=show_my_books,
+        bg="#2196f3",
+        fg="white",
+        width=12,
+        font=("Arial", 11, "bold"),
+        relief="raised",
+        bd=3
+    ).place(x=550, y=160)
 
     books_win.mainloop()

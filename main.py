@@ -8,7 +8,7 @@ from tkinter import messagebox
 def open_primary_window():
     main = tk.Tk()
     main.title("♥Books App♥")
-    main.geometry("500x250")
+    main.geometry("800x500")
     main.resizable(False, False)
 
     # ✅ Ֆոնային նկարը
@@ -19,12 +19,36 @@ def open_primary_window():
         return
 
     bg_image = Image.open(image_path)
-    bg_image = bg_image.resize((500, 250))
+    bg_image = bg_image.resize((800, 500))
     bg_photo = ImageTk.PhotoImage(bg_image)
 
     bg_label = tk.Label(main, image=bg_photo)
     bg_label.image = bg_photo
     bg_label.place(x=0, y=0, relwidth=1, relheight=1)
+
+    # ✅ Վերնագիր մեջտեղում (մեծ չափսերով)
+    title_label = tk.Label(
+        main,
+        text="✨ Books App ✨",
+        font=("Arial", 36, "bold"),
+        fg="#000000",
+        #bg="#333333",
+        padx=30,
+        pady=10
+    )
+    title_label.place(x=400, y=50, anchor="center")
+
+    # ✅ Ոգեշնչող արտահայտություն սև գույնով, առանց ֆոնի
+    inspiration_label = tk.Label(
+        main,
+        text='"A room without books is like a body without a soul."\n— Marcus Tullius Cicero',
+        font=("Georgia", 14, "italic"),
+        fg="#000000",  # ✅ Սև գույն
+        #bg=None,       # ✅ Առանց ֆոնի
+        padx=20,
+        pady=12
+    )
+    inspiration_label.place(x=400, y=120, anchor="center")
 
     def go_register():
         main.destroy()
@@ -34,14 +58,15 @@ def open_primary_window():
         main.destroy()
         open_login_window()
 
-    tk.Button(main, text="Log in", command=go_login,
-              bg="#ffffff", fg="black", font=("Arial", 11, "bold")).place(x=180, y=100, width=120, height=30)
+    tk.Button(main, text="🔑 Log in", command=go_login,
+              bg="#ffffff", fg="black", font=("Arial", 13, "bold"),
+              relief="raised", bd=4).place(x=325, y=220, width=150, height=45)
 
-    tk.Button(main, text="Register", command=go_register,
-              bg="#ffffff", fg="black", font=("Arial", 11, "bold")).place(x=180, y=150, width=120, height=30)
+    tk.Button(main, text="📝 Register", command=go_register,
+              bg="#ffffff", fg="black", font=("Arial", 13, "bold"),
+              relief="raised", bd=4).place(x=325, y=290, width=150, height=45)
 
     main.mainloop()
 
-# ✅ ՍԱ ՇԱՏ ԿԱՐԵՎՈՐ Է - սա է որոշում թե ինչ կբացվի առաջինը
 if __name__ == "__main__":
-    open_primary_window()  # Բացում է գլխավոր պատուհանը երկու կոճակներով
+    open_primary_window()
